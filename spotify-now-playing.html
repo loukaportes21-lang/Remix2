@@ -26,14 +26,28 @@ button.ghost{background:transparent;color:inherit;border:1px solid currentColor;
 small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 .tr{font-size:clamp(2.4rem,10vw,5.5rem);letter-spacing:.12em;font-weight:900;animation:pulse 1s infinite;line-height:1}
 #trans.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:78vh;padding-top:2vh}
-svg.dj{width:min(300px,70vw);margin-top:6vh;overflow:visible}
-#head{transform-origin:120px 215px;animation:headbob .5s ease-in-out infinite alternate}
-#mouth{transform-box:fill-box;transform-origin:center;animation:talk .25s ease-in-out infinite alternate}
-.note{font-size:30px;fill:currentColor;opacity:0;animation:floatup 2s linear infinite}
+svg.dj{width:min(340px,78vw);margin-top:5vh;overflow:visible;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+#head{transform-origin:150px 150px;animation:headbob .5s ease-in-out infinite alternate}
+.note{font-size:30px;fill:#fff;stroke:none;opacity:0;animation:floatup 2s linear infinite}
+#armL{transform-origin:112px 190px;animation:armL .5s ease-in-out infinite alternate}
+#armR{transform-origin:188px 190px;animation:armR .5s ease-in-out infinite alternate}
+.rec{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+.rec.r2{animation-direction:reverse}
+@keyframes armL{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
+@keyframes armR{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes headbob{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-10px)}}
-@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.5)}}
 @keyframes floatup{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
 @keyframes pulse{50%{opacity:.4}}
+/* animations d'entrée */
+#play.on #cover{animation:inLeft .8s cubic-bezier(.2,.9,.3,1) both}
+#play.on .info{animation:inRight .8s .15s cubic-bezier(.2,.9,.3,1) both}
+#trans.on .tr{animation:inTop .7s cubic-bezier(.2,.9,.3,1.2) both,pulse 1s .7s infinite}
+#trans.on svg.dj{animation:inBottom .8s .1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes inLeft{from{opacity:0;transform:translateX(-90px)}}
+@keyframes inRight{from{opacity:0;transform:translateX(90px)}}
+@keyframes inTop{from{opacity:0;transform:translateY(-70px)}}
+@keyframes inBottom{from{opacity:0;transform:translateY(90px)}}
 </style></head>
 <body><main>
 
@@ -58,21 +72,25 @@ svg.dj{width:min(300px,70vw);margin-top:6vh;overflow:visible}
 
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
-  <svg class="dj" viewBox="0 0 240 240">
-    <text class="note" x="8" y="90">♪</text>
-    <text class="note" x="205" y="80" style="animation-delay:.7s">♫</text>
-    <text class="note" x="215" y="150" style="animation-delay:1.3s">♪</text>
+  <svg class="dj" viewBox="0 0 300 300">
+    <text class="note" x="30" y="70">♪</text>
+    <text class="note" x="250" y="60" style="animation-delay:.7s">♫</text>
+    <text class="note" x="262" y="140" style="animation-delay:1.3s">♪</text>
     <g id="head">
-      <path d="M38 125A82 82 0 0 1 202 125" stroke="#222" stroke-width="12" fill="none" stroke-linecap="round"/>
-      <circle cx="120" cy="135" r="70" fill="#ffd45e" stroke="#222" stroke-width="5"/>
-      <rect x="64" y="112" width="50" height="32" rx="11" fill="#111"/>
-      <rect x="126" y="112" width="50" height="32" rx="11" fill="#111"/>
-      <line x1="114" y1="122" x2="126" y2="122" stroke="#111" stroke-width="5"/>
-      <path d="M72 120l14-4M134 120l14-4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
-      <ellipse id="mouth" cx="120" cy="178" rx="17" ry="9" fill="#7a1d1d"/>
-      <rect x="20" y="108" width="30" height="56" rx="13" fill="#e63946" stroke="#222" stroke-width="4"/>
-      <rect x="190" y="108" width="30" height="56" rx="13" fill="#e63946" stroke="#222" stroke-width="4"/>
+      <circle cx="150" cy="95" r="48"/>
+      <path d="M98 90A52 52 0 0 1 202 90"/>
+      <rect x="86" y="82" width="16" height="34" rx="7"/>
+      <rect x="198" y="82" width="16" height="34" rx="7"/>
+      <path d="M130 94q8 8 16 0M154 94q8 8 16 0"/>
+      <path d="M132 114q18 14 36 0"/>
     </g>
+    <path d="M150 143v22M104 205Q108 165 150 165Q192 165 196 205"/>
+    <path id="armL" d="M112 190L108 236"/>
+    <path id="armR" d="M188 190L192 236"/>
+    <rect x="36" y="228" width="228" height="62" rx="10"/>
+    <g class="rec"><circle cx="110" cy="259" r="23"/><circle cx="110" cy="259" r="3"/><path d="M110 259V238"/></g>
+    <g class="rec r2"><circle cx="190" cy="259" r="23"/><circle cx="190" cy="259" r="3"/><path d="M190 259V238"/></g>
+    <path d="M150 240v38M141 250h18"/>
   </svg>
 </section>
 
@@ -104,7 +122,7 @@ async function token(body){
 async function getTok(){ if(Date.now()>(cfg.exp||0)-60000) await token({grant_type:'refresh_token',refresh_token:cfg.rt}); return cfg.at; }
 
 // État
-let S=null, curId=null, until=0;
+let S=null, curId=null, until=0, inTrans=false, transFrom=null, transStart=0;
 const PRE=12000, AFTER=4000; // transition avant la fin (ms) et après un changement (ms)
 function color(img){
   try{
@@ -117,7 +135,10 @@ function color(img){
   }catch(e){}
 }
 function setTrack(t){
-  if(t.id===curId)return; if(curId!==null)until=performance.now()+AFTER; curId=t.id;
+  if(t.id===curId)return;
+  const now=performance.now();
+  if(curId!==null){ if(!inTrans){inTrans=true;transFrom=curId;transStart=now} until=now+AFTER }
+  curId=t.id;
   $('title').textContent=t.title; $('artist').textContent=t.artist;
   $('cover').onload=()=>color($('cover')); $('cover').src=t.img;
 }
@@ -133,10 +154,21 @@ async function poll(){
   }catch(e){err('Erreur : '+e.message)}
 }
 function tick(){
-  if(!S){show('idle');return}
-  const p=Math.min(S.dur,S.prog+(S.playing?performance.now()-S.t:0)), rest=S.dur-p;
-  $('fill').style.width=(p/S.dur*100)+'%';
-  show((S.playing&&rest<PRE)||performance.now()<until?'trans':'play');
+  const now=performance.now();
+  if(S){
+    const p=Math.min(S.dur,S.prog+(S.playing?now-S.t:0)), rest=S.dur-p;
+    $('fill').style.width=(p/S.dur*100)+'%';
+    // la transition démarre avant la fin du morceau
+    if(!inTrans&&S.playing&&rest<PRE){inTrans=true;transFrom=curId;transStart=now;until=0}
+    // retour en arrière dans le morceau : on annule
+    if(inTrans&&curId===transFrom&&S.playing&&rest>PRE+2000)inTrans=false;
+  }
+  if(inTrans){
+    // elle reste affichée jusqu'à ce que le nouveau morceau soit bien là
+    if(curId!==transFrom){ if(until&&now>until){inTrans=false;until=0} }
+    else if(now-transStart>PRE+15000){inTrans=false} // sécurité (fin de playlist, pause…)
+  }
+  show(inTrans?'trans':(S?'play':'idle'));
 }
 function start(){ poll(); setInterval(poll,1500); setInterval(tick,250); }
 
