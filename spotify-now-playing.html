@@ -123,7 +123,7 @@ async function getTok(){ if(Date.now()>(cfg.exp||0)-60000) await token({grant_ty
 
 // État
 let S=null, curId=null, until=0, inTrans=false, transFrom=null, transStart=0, byEnd=false;
-const PRE=20000, AFTER=5000, MINT=12000; // transition avant la fin (ms) et après un changement (ms)
+const PRE=15000, TRANS=15000; // PRE : début avant la fin du morceau (ms) · TRANS : durée de l'animation (ms)
 function calc(img){
   try{
     const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');
@@ -144,7 +144,7 @@ function setTrack(t){
   if(t.id===curId)return;
   const now=performance.now(), prev=curId; curId=t.id;
   // le nouveau morceau est préparé en cachette : la couleur attend la fin de la transition
-  if(prev!==null){ if(!inTrans){inTrans=true;transFrom=prev;transStart=now;byEnd=false} until=now+AFTER; show('trans') }
+  if(prev!==null){ if(!inTrans){inTrans=true;transFrom=prev;transStart=now;byEnd=false} show('trans') }
   $('title').textContent=t.title; $('artist').textContent=t.artist;
   $('cover').onload=()=>{const c=calc($('cover')); if(inTrans)pendingCol=c; else setBg(c)};
   $('cover').src=t.img;
@@ -172,7 +172,7 @@ function tick(){
   }
   if(inTrans){
     // elle reste affichée jusqu'à ce que le nouveau morceau soit bien là
-    if(curId!==transFrom){ if(until&&now>until&&(!byEnd||now-transStart>MINT))endTrans() }
+    if(curId!==transFrom){ if(now-transStart>=TRANS)endTrans() }
     else if(now-transStart>PRE+15000)endTrans(); // sécurité (fin de playlist, pause…)
   }
   show(inTrans?'trans':(S?'play':'idle'));
