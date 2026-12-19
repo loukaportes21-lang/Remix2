@@ -37,18 +37,24 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 @keyframes barIn{from{transform:scaleY(0)}to{transform:scaleY(.12)}}
 @keyframes beat{from{transform:scaleY(.12)}to{transform:scaleY(var(--h))}}
 /* disque de la transition */
-#disc{width:min(34vw,44vh);flex:none;animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
+#disc{width:min(30vw,42vh);flex:none;animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
 #disc svg{width:100%;display:block;animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes discIn{from{opacity:0;transform:scale(.2) rotate(-180deg)}}
+/* moitié de fond = couleur du morceau suivant */
+#half{position:fixed;top:0;right:0;width:50%;height:100%;background:var(--c2,#000);transform:translateX(100%);transition:transform 1.6s cubic-bezier(.2,.8,.2,1),background 1s;z-index:-1;pointer-events:none}
+#half.on{transform:translateX(0)}
+#trans .tr{color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.45)}
 /* pochettes de la transition */
-.row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,40px);margin-top:5vh;width:100%}
-.pic{position:relative;width:min(23vw,27vh);aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.18);overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);flex:none}
+.row{display:flex;align-items:center;justify-content:center;gap:clamp(20px,7vw,110px);margin-top:5vh;width:100%}
+.pic{position:relative;width:min(20vw,26vh);aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.18);overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);flex:none}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .pic b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;opacity:.6}
 #pn.has b{display:none}
-#pl{animation:inLeft .8s .1s cubic-bezier(.2,.9,.3,1) both}
-#pn{animation:inRight .8s .1s cubic-bezier(.2,.9,.3,1) both}
+#pl{animation:slideL 2.4s .1s cubic-bezier(.2,.8,.2,1) both}
+#pn{animation:slideR 2.4s .1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slideL{from{opacity:0;transform:translateX(-32vw)}}
+@keyframes slideR{from{opacity:0;transform:translateX(32vw)}}
 #tn.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:scale(1.3);opacity:0}}
 /* animations d'entrée */
@@ -59,7 +65,7 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 @keyframes inRight{from{opacity:0;transform:translateX(90px)}}
 @keyframes inTop{from{opacity:0;transform:translateY(-70px)}}
 </style></head>
-<body><div id="bars"></div><main>
+<body><div id="half"></div><div id="bars"></div><main>
 
 <section id="login" class="card on">
   <h1>🎵 Now Playing</h1>
@@ -153,14 +159,25 @@ function setBg(c){
   document.documentElement.style.setProperty('--t',(r*299+g*587+b*114)/1000>150?'#111':'#fff');
 }
 let pendingCol=null;
-function endTrans(){inTrans=false;byEnd=false;until=0;if(pendingCol){setBg(pendingCol);pendingCol=null}}
+function endTrans(){inTrans=false;byEnd=false;until=0;if(pendingCol){setBg(pendingCol);pendingCol=null}$('half').classList.remove('on')}
+function setHalf(c){
+  document.documentElement.style.setProperty('--c2',`rgb(${c[0]},${c[1]},${c[2]})`);
+  $('half').classList.add('on');
+}
+function colorOf(u){
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{const c=calc(im);if(c&&inTrans)setHalf(c)};
+  im.src=u;
+}
 function beginTrans(){
+  $('half').classList.remove('on');
   $('tl').src=$('cover').src;                       // pochette du morceau d'avant
   $('tn').removeAttribute('src');$('pn').classList.remove('has'); // prochain : inconnu pour l'instant
 }
 function setRight(u){
   const i=$('tn');i.src=u;$('pn').classList.add('has');
   i.classList.remove('pop');void i.offsetWidth;i.classList.add('pop');
+  colorOf(u);
 }
 async function fetchNext(){
   try{
