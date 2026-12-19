@@ -2,6 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Now Playing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 <style>
 :root{--c:#1db954;--t:#fff}
 *{box-sizing:border-box;margin:0}
@@ -24,7 +25,7 @@ button{background:#fff;color:#111;font-weight:600;cursor:pointer}
 button.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.8}
 #err{position:fixed;left:12px;right:12px;bottom:12px;background:#b00020;color:#fff;padding:12px;border-radius:10px;font-size:.85rem;word-break:break-word;display:none;z-index:9}
 small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
-.tr{font-size:clamp(2.4rem,10vw,5.5rem);letter-spacing:.12em;font-weight:900;animation:pulse 1s infinite;line-height:1}
+.tr{font-family:'Bungee',Impact,'Arial Black',sans-serif;font-size:clamp(2rem,9vw,4.8rem);letter-spacing:.06em;font-weight:400;animation:pulse 1s infinite;line-height:1}
 #trans.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:78vh;padding-top:2vh}
 @keyframes pulse{50%{opacity:.4}}
 /* bandes en rythme */
@@ -70,9 +71,10 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
   <div id="disc"><svg viewBox="0 0 200 200">
-    <circle cx="100" cy="100" r="98" fill="#8c8c8c"/>
-    <circle cx="100" cy="100" r="34" fill="#6a6a6a"/>
-    <circle cx="100" cy="72" r="6" fill="#bdbdbd"/>
+    <circle cx="100" cy="100" r="98" fill="#000"/>
+    <path d="M64.09 97.49A36 36 0 0 1 97.49 64.09M135.91 102.51A36 36 0 0 1 102.51 135.91M60.10 97.21A40 40 0 0 1 97.21 60.10M139.90 102.79A40 40 0 0 1 102.79 139.90M56.11 96.93A44 44 0 0 1 96.93 56.11M143.89 103.07A44 44 0 0 1 103.07 143.89M52.12 96.65A48 48 0 0 1 96.65 52.12M147.88 103.35A48 48 0 0 1 103.35 147.88M48.13 96.37A52 52 0 0 1 96.37 48.13M151.87 103.63A52 52 0 0 1 103.63 151.87M44.14 96.09A56 56 0 0 1 96.09 44.14M155.86 103.91A56 56 0 0 1 103.91 155.86M40.15 95.81A60 60 0 0 1 95.81 40.15M159.85 104.19A60 60 0 0 1 104.19 159.85M36.16 95.54A64 64 0 0 1 95.54 36.16M163.84 104.46A64 64 0 0 1 104.46 163.84M32.17 95.26A68 68 0 0 1 95.26 32.17M167.83 104.74A68 68 0 0 1 104.74 167.83M28.18 94.98A72 72 0 0 1 94.98 28.18M171.82 105.02A72 72 0 0 1 105.02 171.82M24.19 94.70A76 76 0 0 1 94.70 24.19M175.81 105.30A76 76 0 0 1 105.30 175.81M20.19 94.42A80 80 0 0 1 94.42 20.19M179.81 105.58A80 80 0 0 1 105.58 179.81M16.20 94.14A84 84 0 0 1 94.14 16.20M183.80 105.86A84 84 0 0 1 105.86 183.80M12.21 93.86A88 88 0 0 1 93.86 12.21M187.79 106.14A88 88 0 0 1 106.14 187.79M8.22 93.58A92 92 0 0 1 93.58 8.22M191.78 106.42A92 92 0 0 1 106.42 191.78" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".85" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="30" fill="#fff"/>
+    <circle cx="100" cy="100" r="2.6" fill="#000"/>
   </svg></div>
   </section>
 
