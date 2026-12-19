@@ -8,7 +8,9 @@
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:var(--t);background:var(--c);transition:background 1.2s,color 1.2s;text-align:center;padding:24px}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0,transparent,rgba(0,0,0,.55));pointer-events:none}
-main{position:relative;z-index:1;width:100%;max-width:760px}
+main{position:relative;z-index:1;width:100%;max-width:1000px}
+#play{max-width:760px;margin:0 auto}
+section#trans.card{max-width:none}
 .card:not(#play){max-width:380px;margin:0 auto}
 #play.on{display:flex;align-items:center;gap:clamp(20px,5vw,56px);text-align:left}
 #play .info{flex:1;min-width:0}
@@ -35,10 +37,20 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 @keyframes barIn{from{transform:scaleY(0)}to{transform:scaleY(.12)}}
 @keyframes beat{from{transform:scaleY(.12)}to{transform:scaleY(var(--h))}}
 /* disque de la transition */
-#disc{width:min(52vh,78vw);margin-top:5vh;animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
+#disc{width:min(34vw,44vh);flex:none;animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
 #disc svg{width:100%;display:block;animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes discIn{from{opacity:0;transform:scale(.2) rotate(-180deg)}}
+/* pochettes de la transition */
+.row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,40px);margin-top:5vh;width:100%}
+.pic{position:relative;width:min(23vw,27vh);aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.18);overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);flex:none}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;opacity:.6}
+#pn.has b{display:none}
+#pl{animation:inLeft .8s .1s cubic-bezier(.2,.9,.3,1) both}
+#pn{animation:inRight .8s .1s cubic-bezier(.2,.9,.3,1) both}
+#tn.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(1.3);opacity:0}}
 /* animations d'entrée */
 #play.on #cover{animation:inLeft .8s cubic-bezier(.2,.9,.3,1) both}
 #play.on .info{animation:inRight .8s .15s cubic-bezier(.2,.9,.3,1) both}
@@ -70,12 +82,16 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
+  <div class="row">
+  <div class="pic" id="pl"><img id="tl" alt=""></div>
   <div id="disc"><svg viewBox="0 0 200 200">
     <circle cx="100" cy="100" r="98" fill="#000"/>
     <path d="M64.09 97.49A36 36 0 0 1 97.49 64.09M135.91 102.51A36 36 0 0 1 102.51 135.91M60.10 97.21A40 40 0 0 1 97.21 60.10M139.90 102.79A40 40 0 0 1 102.79 139.90M56.11 96.93A44 44 0 0 1 96.93 56.11M143.89 103.07A44 44 0 0 1 103.07 143.89M52.12 96.65A48 48 0 0 1 96.65 52.12M147.88 103.35A48 48 0 0 1 103.35 147.88M48.13 96.37A52 52 0 0 1 96.37 48.13M151.87 103.63A52 52 0 0 1 103.63 151.87M44.14 96.09A56 56 0 0 1 96.09 44.14M155.86 103.91A56 56 0 0 1 103.91 155.86M40.15 95.81A60 60 0 0 1 95.81 40.15M159.85 104.19A60 60 0 0 1 104.19 159.85M36.16 95.54A64 64 0 0 1 95.54 36.16M163.84 104.46A64 64 0 0 1 104.46 163.84M32.17 95.26A68 68 0 0 1 95.26 32.17M167.83 104.74A68 68 0 0 1 104.74 167.83M28.18 94.98A72 72 0 0 1 94.98 28.18M171.82 105.02A72 72 0 0 1 105.02 171.82M24.19 94.70A76 76 0 0 1 94.70 24.19M175.81 105.30A76 76 0 0 1 105.30 175.81M20.19 94.42A80 80 0 0 1 94.42 20.19M179.81 105.58A80 80 0 0 1 105.58 179.81M16.20 94.14A84 84 0 0 1 94.14 16.20M183.80 105.86A84 84 0 0 1 105.86 183.80M12.21 93.86A88 88 0 0 1 93.86 12.21M187.79 106.14A88 88 0 0 1 106.14 187.79M8.22 93.58A92 92 0 0 1 93.58 8.22M191.78 106.42A92 92 0 0 1 106.42 191.78" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".85" stroke-linecap="round"/>
     <circle cx="100" cy="100" r="30" fill="#fff"/>
     <circle cx="100" cy="100" r="2.6" fill="#000"/>
   </svg></div>
+  <div class="pic" id="pn"><img id="tn" alt=""><b>?</b></div>
+  </div>
   </section>
 
 </main>
@@ -138,11 +154,27 @@ function setBg(c){
 }
 let pendingCol=null;
 function endTrans(){inTrans=false;byEnd=false;until=0;if(pendingCol){setBg(pendingCol);pendingCol=null}}
+function beginTrans(){
+  $('tl').src=$('cover').src;                       // pochette du morceau d'avant
+  $('tn').removeAttribute('src');$('pn').classList.remove('has'); // prochain : inconnu pour l'instant
+}
+function setRight(u){
+  const i=$('tn');i.src=u;$('pn').classList.add('has');
+  i.classList.remove('pop');void i.offsetWidth;i.classList.add('pop');
+}
+async function fetchNext(){
+  try{
+    const r=await fetch('https://api.spotify.com/v1/me/player/queue',{headers:{Authorization:'Bearer '+await getTok()}});
+    if(!r.ok)return; const d=await r.json(), n=d.queue&&d.queue[0];
+    const im=n&&((n.album&&n.album.images&&n.album.images[0])||(n.images&&n.images[0]));
+    if(im&&inTrans&&curId===transFrom)setRight(im.url);
+  }catch(e){}
+}
 function setTrack(t){
   if(t.id===curId)return;
   const now=performance.now(), prev=curId; curId=t.id;
   // le nouveau morceau est préparé en cachette : la couleur attend la fin de la transition
-  if(prev!==null){ if(!inTrans){inTrans=true;transFrom=prev;transStart=now;byEnd=false} show('trans') }
+  if(prev!==null){ if(!inTrans){inTrans=true;transFrom=prev;transStart=now;byEnd=false;beginTrans()} show('trans');setRight(t.img) }
   $('title').textContent=t.title; $('artist').textContent=t.artist;
   $('cover').onload=()=>{const c=calc($('cover')); if(inTrans)pendingCol=c; else setBg(c)};
   $('cover').src=t.img;
@@ -164,7 +196,7 @@ function tick(){
     const p=Math.min(S.dur,S.prog+(S.playing?now-S.t:0)), rest=S.dur-p;
     $('fill').style.width=(p/S.dur*100)+'%';
     // la transition démarre avant la fin du morceau
-    if(!inTrans&&S.playing&&rest<PRE){inTrans=true;byEnd=true;transFrom=curId;transStart=now;until=0}
+    if(!inTrans&&S.playing&&rest<PRE){inTrans=true;byEnd=true;transFrom=curId;transStart=now;until=0;beginTrans();fetchNext()}
     // retour en arrière dans le morceau : on annule
     if(inTrans&&curId===transFrom&&S.playing&&rest>PRE+2000)endTrans();
   }
