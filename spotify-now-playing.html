@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:var(--t);background:var(--c);transition:background 1.2s,color 1.2s;text-align:center;padding:24px}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0,transparent,rgba(0,0,0,.55));pointer-events:none}
-main{position:relative;width:100%;max-width:760px}
+main{position:relative;z-index:1;width:100%;max-width:760px}
 .card:not(#play){max-width:380px;margin:0 auto}
 #play.on{display:flex;align-items:center;gap:clamp(20px,5vw,56px);text-align:left}
 #play .info{flex:1;min-width:0}
@@ -26,30 +26,23 @@ button.ghost{background:transparent;color:inherit;border:1px solid currentColor;
 small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 .tr{font-size:clamp(2.4rem,10vw,5.5rem);letter-spacing:.12em;font-weight:900;animation:pulse 1s infinite;line-height:1}
 #trans.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:78vh;padding-top:2vh}
-svg.dj{width:min(340px,78vw);margin-top:5vh;overflow:visible;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-#head{transform-origin:150px 150px;animation:headbob .5s ease-in-out infinite alternate}
-.note{font-size:30px;fill:#fff;stroke:none;opacity:0;animation:floatup 2s linear infinite}
-#armL{transform-origin:112px 190px;animation:armL .5s ease-in-out infinite alternate}
-#armR{transform-origin:188px 190px;animation:armR .5s ease-in-out infinite alternate}
-.rec{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
-.rec.r2{animation-direction:reverse}
-@keyframes armL{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
-@keyframes armR{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes headbob{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-10px)}}
-@keyframes floatup{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
 @keyframes pulse{50%{opacity:.4}}
+/* bandes en rythme */
+#bars{position:fixed;left:0;right:0;bottom:0;height:80vh;display:none;align-items:flex-end;gap:1%;padding:0 2%;z-index:0;pointer-events:none}
+#bars.on{display:flex}
+#bars i{flex:1;height:100%;background:currentColor;opacity:.22;border-radius:10px 10px 0 0;transform-origin:bottom;
+  animation:barIn .8s var(--in) cubic-bezier(.2,.9,.3,1.2) both,beat var(--d) calc(var(--in) + .8s) ease-in-out infinite alternate}
+@keyframes barIn{from{transform:scaleY(0)}to{transform:scaleY(.12)}}
+@keyframes beat{from{transform:scaleY(.12)}to{transform:scaleY(var(--h))}}
 /* animations d'entrée */
 #play.on #cover{animation:inLeft .8s cubic-bezier(.2,.9,.3,1) both}
 #play.on .info{animation:inRight .8s .15s cubic-bezier(.2,.9,.3,1) both}
 #trans.on .tr{animation:inTop .7s cubic-bezier(.2,.9,.3,1.2) both,pulse 1s .7s infinite}
-#trans.on svg.dj{animation:inBottom .8s .1s cubic-bezier(.2,.9,.3,1) both}
-@keyframes inLeft{from{opacity:0;transform:translateX(-90px)}}
+#trans.on @keyframes inLeft{from{opacity:0;transform:translateX(-90px)}}
 @keyframes inRight{from{opacity:0;transform:translateX(90px)}}
 @keyframes inTop{from{opacity:0;transform:translateY(-70px)}}
-@keyframes inBottom{from{opacity:0;transform:translateY(90px)}}
 </style></head>
-<body><main>
+<body><div id="bars"></div><main>
 
 <section id="login" class="card on">
   <h1>🎵 Now Playing</h1>
@@ -72,27 +65,7 @@ svg.dj{width:min(340px,78vw);margin-top:5vh;overflow:visible;fill:none;stroke:#f
 
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
-  <svg class="dj" viewBox="0 0 300 300">
-    <text class="note" x="30" y="70">♪</text>
-    <text class="note" x="250" y="60" style="animation-delay:.7s">♫</text>
-    <text class="note" x="262" y="140" style="animation-delay:1.3s">♪</text>
-    <g id="head">
-      <circle cx="150" cy="95" r="48"/>
-      <path d="M98 90A52 52 0 0 1 202 90"/>
-      <rect x="86" y="82" width="16" height="34" rx="7"/>
-      <rect x="198" y="82" width="16" height="34" rx="7"/>
-      <path d="M130 94q8 8 16 0M154 94q8 8 16 0"/>
-      <path d="M132 114q18 14 36 0"/>
-    </g>
-    <path d="M150 143v22M104 205Q108 165 150 165Q192 165 196 205"/>
-    <path id="armL" d="M112 190L108 236"/>
-    <path id="armR" d="M188 190L192 236"/>
-    <rect x="36" y="228" width="228" height="62" rx="10"/>
-    <g class="rec"><circle cx="110" cy="259" r="23"/><circle cx="110" cy="259" r="3"/><path d="M110 259V238"/></g>
-    <g class="rec r2"><circle cx="190" cy="259" r="23"/><circle cx="190" cy="259" r="3"/><path d="M190 259V238"/></g>
-    <path d="M150 240v38M141 250h18"/>
-  </svg>
-</section>
+  </section>
 
 </main>
 <div id="err"></div>
@@ -105,7 +78,12 @@ const save=()=>{try{localStorage.setItem('np',JSON.stringify(cfg))}catch(e){}};
 if(CLIENT_ID){cfg.id=CLIENT_ID;$('cid').style.display='none'}
 $('ru').textContent=RU; $('cid').value=cfg.id||'';
 const err=m=>{const e=$('err');e.textContent=m;e.style.display=m?'block':'none'};
-const show=n=>['login','idle','play','trans'].forEach(k=>$(k).classList.toggle('on',k===n));
+const show=n=>{['login','idle','play','trans'].forEach(k=>$(k).classList.toggle('on',k===n));$('bars').classList.toggle('on',n==='trans')};
+for(let i=0;i<30;i++){const b=document.createElement('i');
+  b.style.setProperty('--in',(i*0.04).toFixed(2)+'s');
+  b.style.setProperty('--d',(0.35+Math.random()*0.45).toFixed(2)+'s');
+  b.style.setProperty('--h',(0.4+Math.random()*0.6).toFixed(2));
+  $('bars').appendChild(b)}
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
 $('go').onclick=async()=>{
