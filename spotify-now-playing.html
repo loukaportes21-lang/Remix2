@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now Playing</title>
+<style>
+:root{--c:#1db954;--t:#fff}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:var(--t);background:var(--c);transition:background 1.2s,color 1.2s;text-align:center;padding:24px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0,transparent,rgba(0,0,0,.55));pointer-events:none}
+main{position:relative;width:100%;max-width:380px}
+.card{display:none}.card.on{display:block}
+#cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+h1{font-size:1.5rem;margin:20px 0 4px}
+p{opacity:.8}
+.bar{height:4px;background:rgba(127,127,127,.35);border-radius:4px;margin-top:20px;overflow:hidden}
+#fill{height:100%;width:0;background:currentColor}
+input,button{font:inherit;padding:12px 14px;border-radius:10px;border:0;width:100%;margin-top:10px}
+button{background:#fff;color:#111;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.8}
+#err{position:fixed;left:12px;right:12px;bottom:12px;background:#b00020;color:#fff;padding:12px;border-radius:10px;font-size:.85rem;word-break:break-word;display:none;z-index:9}
+small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
+.tr{font-size:2rem;letter-spacing:.3em;font-weight:800;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+svg.dance{width:180px;height:220px;margin-top:10px;stroke:currentColor;stroke-width:6;stroke-linecap:round;fill:none}
+.dance g{transform-box:fill-box}
+#body{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+#armL{transform-origin:100px 85px;animation:armL .5s ease-in-out infinite alternate}
+#armR{transform-origin:100px 85px;animation:armR .5s ease-in-out infinite alternate}
+#legL{transform-origin:100px 140px;animation:legL .5s ease-in-out infinite alternate}
+#legR{transform-origin:100px 140px;animation:legR .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10px) rotate(4deg)}}
+@keyframes armL{from{transform:rotate(-60deg)}to{transform:rotate(30deg)}}
+@keyframes armR{from{transform:rotate(60deg)}to{transform:rotate(-30deg)}}
+@keyframes legL{from{transform:rotate(-20deg)}to{transform:rotate(15deg)}}
+@keyframes legR{from{transform:rotate(20deg)}to{transform:rotate(-15deg)}}
+</style></head>
+<body><main>
+
+<section id="login" class="card on">
+  <h1>🎵 Now Playing</h1>
+  <p>Connecte ton Spotify</p>
+  <input id="cid" placeholder="Client ID Spotify">
+  <button id="go">Connecter Spotify</button>
+  <button id="demo" class="ghost">Voir une démo</button>
+  <small>Redirect URI à ajouter dans ton app Spotify :<br><b id="ru"></b></small>
+</section>
+
+<section id="idle" class="card"><h1>En attente…</h1><p>Lance une musique sur Spotify.</p></section>
+
+<section id="play" class="card">
+  <img id="cover" crossorigin="anonymous" alt="">
+  <h1 id="title"></h1><p id="artist"></p>
+  <div class="bar"><div id="fill"></div></div>
+</section>
+
+<section id="trans" class="card">
+  <div class="tr">TRANSITION</div>
+  <svg class="dance" viewBox="0 0 200 240"><g id="body">
+    <circle cx="100" cy="40" r="22"/>
+    <line x1="100" y1="62" x2="100" y2="140"/>
+    <line id="armL" x1="100" y1="85" x2="55" y2="120"/>
+    <line id="armR" x1="100" y1="85" x2="145" y2="120"/>
+    <line id="legL" x1="100" y1="140" x2="70" y2="210"/>
+    <line id="legR" x1="100" y1="140" x2="130" y2="210"/>
+  </g></svg>
+</section>
+
+</main>
+<div id="err"></div>
+<script>
+const CLIENT_ID='c0a18179b83146099dca0015feda825b';
+const $=i=>document.getElementById(i), RU=location.origin+location.pathname;
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('np')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('np',JSON.stringify(cfg))}catch(e){}};
+if(CLIENT_ID){cfg.id=CLIENT_ID;$('cid').style.display='none'}
+$('ru').textContent=RU; $('cid').value=cfg.id||'';
+const err=m=>{const e=$('err');e.textContent=m;e.style.display=m?'block':'none'};
+const show=n=>['login','idle','play','trans'].forEach(k=>$(k).classList.toggle('on',k===n));
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+
+$('go').onclick=async()=>{
+  cfg.id=CLIENT_ID||$('cid').value.trim(); if(!cfg.id)return;
+  cfg.v=b64(crypto.getRandomValues(new Uint8Array(48))); save();
+  const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(cfg.v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cfg.id,response_type:'code',redirect_uri:RU,scope:'user-read-playback-state',code_challenge_method:'S256',code_challenge:ch});
+};
+async function token(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.id,...body})});
+  const d=await r.json().catch(()=>({})); if(!d.access_token)throw new Error('Connexion refusée par Spotify → '+(d.error||r.status)+' '+(d.error_description||''));
+  cfg.at=d.access_token; cfg.rt=d.refresh_token||cfg.rt; cfg.exp=Date.now()+d.expires_in*1000; save();
+}
+async function getTok(){ if(Date.now()>(cfg.exp||0)-60000) await token({grant_type:'refresh_token',refresh_token:cfg.rt}); return cfg.at; }
+
+// État
+let S=null, curId=null;
+function color(img){
+  try{
+    const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');
+    x.drawImage(img,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+    r=~~(r/n);g=~~(g/n);b=~~(b/n);
+    document.documentElement.style.setProperty('--c',`rgb(${r},${g},${b})`);
+    document.documentElement.style.setProperty('--t',(r*299+g*587+b*114)/1000>150?'#111':'#fff');
+  }catch(e){}
+}
+function setTrack(t){
+  if(t.id===curId)return; curId=t.id;
+  $('title').textContent=t.title; $('artist').textContent=t.artist;
+  $('cover').onload=()=>color($('cover')); $('cover').src=t.img;
+}
+async function poll(){
+  try{
+    const r=await fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+await getTok()}});
+    if(r.status===204){S=null;err('');return}
+    if(!r.ok){S=null;let m='';try{m=(await r.json()).error.message}catch(e){}err('Spotify a répondu '+r.status+' : '+m);return}
+    err('');
+    const d=await r.json(); if(!d.item){S=null;return}
+    S={dur:d.item.duration_ms,prog:d.progress_ms,t:performance.now(),playing:d.is_playing};
+    setTrack({id:d.item.id,title:d.item.name,artist:d.item.artists.map(a=>a.name).join(', '),img:d.item.album.images[0].url});
+  }catch(e){err('Erreur : '+e.message)}
+}
+function tick(){
+  if(!S){show('idle');return}
+  const p=Math.min(S.dur,S.prog+(S.playing?performance.now()-S.t:0)), rest=S.dur-p;
+  $('fill').style.width=(p/S.dur*100)+'%';
+  show(S.playing&&rest<8000?'trans':'play');
+}
+function start(){ poll(); setInterval(poll,2000); setInterval(tick,250); }
+
+// Démo
+const svg=c=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${c}"/><circle cx="150" cy="150" r="70" fill="#0003"/></svg>`);
+const DEMO=[['Titre Rouge','Artiste A','#d63a3a'],['Titre Bleu','Artiste B','#2f6fe0'],['Titre Jaune','Artiste C','#e8b923']];
+$('demo').onclick=()=>{
+  let i=0,t0=performance.now();const DUR=14000;
+  const next=()=>{const d=DEMO[i%3];S={dur:DUR,prog:0,t:performance.now(),playing:true};setTrack({id:'d'+i,title:d[0],artist:d[1],img:svg(d[2])});i++};
+  next(); setInterval(()=>{ if(S.dur-(performance.now()-S.t)<=0)next() },300); setInterval(tick,250);
+};
+
+// Retour de Spotify
+(async()=>{
+  const q=new URLSearchParams(location.search), code=q.get('code');
+  if(q.get('error'))err('Spotify a renvoyé une erreur : '+q.get('error'));
+  if(code){
+    history.replaceState({},'',RU);
+    if(!cfg.v||!cfg.id)err('Clé de connexion perdue (le navigateur a vidé la mémoire de la page). Réessaie depuis le début.');
+    else try{await token({grant_type:'authorization_code',code,redirect_uri:RU,code_verifier:cfg.v})}catch(e){err(e.message)}
+  }
+  if(cfg.rt){show('idle');start()}
+})();
+</script></body></html>
