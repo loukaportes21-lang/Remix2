@@ -6,6 +6,8 @@
 <style>
 :root{--c:#1db954;--t:#fff}
 *{box-sizing:border-box;margin:0}
+html{overflow-x:hidden}
+body{overflow-x:clip}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:var(--t);background:var(--c);transition:background 1.2s,color 1.2s;text-align:center;padding:24px}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0,transparent,rgba(0,0,0,.55));pointer-events:none}
 main{position:relative;z-index:1;width:100%;max-width:1000px}
@@ -42,10 +44,12 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes discIn{from{opacity:0;transform:scale(.1) rotate(-300deg)}}
 /* moitié de fond = couleur du morceau suivant */
-@property --p{syntax:'<percentage>';inherits:false;initial-value:100%}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#000}
-#half{position:fixed;inset:0;--p:100%;background:linear-gradient(90deg,transparent var(--p),var(--c2) calc(var(--p) + 60%));transition:--p 2.2s cubic-bezier(.2,.8,.2,1),--c2 1s;z-index:-1;pointer-events:none}
-#half.on{--p:15%}
+#half{position:fixed;top:0;left:0;width:300vw;height:100%;background:linear-gradient(90deg,transparent 33%,var(--c2) 55%,var(--c2) 63%,transparent 80%);transform:translateX(-300vw);transition:--c2 1s;z-index:-1;pointer-events:none}
+#half.on{animation:halfIn 2.2s cubic-bezier(.2,.8,.2,1) forwards}
+#half.off{animation:halfOut 1.8s ease-in forwards}
+@keyframes halfIn{from{transform:translateX(-300vw)}to{transform:translateX(-85vw)}}
+@keyframes halfOut{from{transform:translateX(-85vw)}to{transform:translateX(100vw)}}
 #trans .tr{color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.45)}
 /* pochettes de la transition */
 .row{display:flex;align-items:center;justify-content:center;gap:clamp(20px,7vw,110px);margin-top:5vh;width:100%}
@@ -181,11 +185,11 @@ function setBg(c){
   document.documentElement.style.setProperty('--c',`rgb(${r},${g},${b})`);
   document.documentElement.style.setProperty('--t',(r*299+g*587+b*114)/1000>150?'#111':'#fff');
 }
-let pendingCol=null;
-function endTrans(){inTrans=false;byEnd=false;until=0;if(pendingCol){setBg(pendingCol);pendingCol=null}$('half').classList.remove('on')}
+let pendingCol=null, offT=null;
+function endTrans(){inTrans=false;byEnd=false;until=0;if(pendingCol){setBg(pendingCol);pendingCol=null}const h=$('half');h.classList.remove('on');h.classList.add('off');clearTimeout(offT);offT=setTimeout(()=>h.classList.remove('off'),1900)}
 function setHalf(c){
   document.documentElement.style.setProperty('--c2',`rgb(${c[0]},${c[1]},${c[2]})`);
-  $('half').classList.add('on');
+  $('half').classList.remove('off');$('half').classList.add('on');
 }
 function colorOf(u){
   const im=new Image();im.crossOrigin='anonymous';
@@ -193,7 +197,7 @@ function colorOf(u){
   im.src=u;
 }
 function beginTrans(){
-  $('half').classList.remove('on');
+  clearTimeout(offT);$('half').classList.remove('on','off');
   $('tl').src=$('cover').src;                       // pochette du morceau d'avant
   $('tn').removeAttribute('src');$('pn').classList.remove('has'); // prochain : inconnu pour l'instant
 }
