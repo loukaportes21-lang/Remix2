@@ -34,9 +34,8 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 @keyframes barIn{from{transform:scaleY(0)}to{transform:scaleY(.12)}}
 @keyframes beat{from{transform:scaleY(.12)}to{transform:scaleY(var(--h))}}
 /* disque de la transition */
-#disc{width:min(52vh,78vw);margin-top:5vh;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5));animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
+#disc{width:min(52vh,78vw);margin-top:5vh;animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
 #disc svg{width:100%;display:block;animation:spin 2s linear infinite}
-.lab{fill:var(--c)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes discIn{from{opacity:0;transform:scale(.2) rotate(-180deg)}}
 /* animations d'entrée */
@@ -71,12 +70,9 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
   <div id="disc"><svg viewBox="0 0 200 200">
-    <circle cx="100" cy="100" r="98" fill="#111"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="48"/></g>
-    <path d="M40 60A75 75 0 0 1 100 25M160 140A75 75 0 0 1 100 175" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
-    <circle class="lab" cx="100" cy="100" r="34" stroke="#fff" stroke-width="3"/>
-    <path d="M100 74V92" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="100" cy="100" r="5" fill="#111"/>
+    <circle cx="100" cy="100" r="98" fill="#8c8c8c"/>
+    <circle cx="100" cy="100" r="34" fill="#6a6a6a"/>
+    <circle cx="100" cy="72" r="6" fill="#bdbdbd"/>
   </svg></div>
   </section>
 
@@ -117,11 +113,20 @@ let S=null, curId=null, until=0, inTrans=false, transFrom=null, transStart=0, by
 const PRE=15000, TRANS=15000; // PRE : début avant la fin du morceau (ms) · TRANS : durée de l'animation (ms)
 function calc(img){
   try{
-    const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');
-    x.drawImage(img,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0,n=0;
-    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
-    r=~~(r/n);g=~~(g/n);b=~~(b/n);
-    return [r,g,b];
+    const N=48,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+    x.drawImage(img,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
+    const B={};
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      if(mx<40||mn>220)continue;                       // ignore noir et blanc purs
+      const k=(r>>5)+','+(g>>5)+','+(b>>5), sat=(mx-mn)/mx;
+      const o=B[k]||(B[k]={r:0,g:0,b:0,n:0,sat:0});
+      o.r+=r;o.g+=g;o.b+=b;o.n++;o.sat+=sat;
+    }
+    let best=null,bs=-1;
+    for(const k in B){const o=B[k],sc=o.n*(0.25+o.sat/o.n);if(sc>bs){bs=sc;best=o}}
+    if(!best)return null;
+    return [~~(best.r/best.n),~~(best.g/best.n),~~(best.b/best.n)];  // vraie couleur de la photo
   }catch(e){return null}
 }
 function setBg(c){
