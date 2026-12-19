@@ -9,11 +9,12 @@ body{min-height:100vh;display:flex;align-items:center;justify-content:center;fon
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0,transparent,rgba(0,0,0,.55));pointer-events:none}
 main{position:relative;width:100%;max-width:760px}
 .card:not(#play){max-width:380px;margin:0 auto}
-#play.on{display:flex;align-items:center;gap:clamp(16px,4vw,40px);text-align:left}
+#play.on{display:flex;align-items:center;gap:clamp(20px,5vw,56px);text-align:left}
 #play .info{flex:1;min-width:0}
-#play h1{font-size:clamp(1.1rem,3.6vw,2.2rem);margin:0 0 6px;word-break:break-word}
+#play h1{font-size:clamp(1.1rem,3.6vw,2.2rem);margin:0 0 22px;word-break:break-word}
+#play p{font-size:clamp(1rem,2.6vw,1.4rem)}
 .card{display:none}.card.on{display:block}
-#cover{width:44%;flex:none;aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#cover{width:54%;flex:none;aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 h1{font-size:1.5rem;margin:20px 0 4px}
 p{opacity:.8}
 .bar{height:4px;background:rgba(127,127,127,.35);border-radius:4px;margin-top:20px;overflow:hidden}
@@ -23,20 +24,16 @@ button{background:#fff;color:#111;font-weight:600;cursor:pointer}
 button.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.8}
 #err{position:fixed;left:12px;right:12px;bottom:12px;background:#b00020;color:#fff;padding:12px;border-radius:10px;font-size:.85rem;word-break:break-word;display:none;z-index:9}
 small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
-.tr{font-size:2rem;letter-spacing:.3em;font-weight:800;animation:pulse 1s infinite}
+.tr{font-size:clamp(2.4rem,10vw,5.5rem);letter-spacing:.12em;font-weight:900;animation:pulse 1s infinite;line-height:1}
+#trans.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:78vh;padding-top:2vh}
+svg.dj{width:min(300px,70vw);margin-top:6vh;overflow:visible}
+#head{transform-origin:120px 215px;animation:headbob .5s ease-in-out infinite alternate}
+#mouth{transform-box:fill-box;transform-origin:center;animation:talk .25s ease-in-out infinite alternate}
+.note{font-size:30px;fill:currentColor;opacity:0;animation:floatup 2s linear infinite}
+@keyframes headbob{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-10px)}}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.5)}}
+@keyframes floatup{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
 @keyframes pulse{50%{opacity:.4}}
-svg.dance{width:180px;height:220px;margin-top:10px;stroke:currentColor;stroke-width:6;stroke-linecap:round;fill:none}
-.dance g{transform-box:fill-box}
-#body{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}
-#armL{transform-origin:100px 85px;animation:armL .5s ease-in-out infinite alternate}
-#armR{transform-origin:100px 85px;animation:armR .5s ease-in-out infinite alternate}
-#legL{transform-origin:100px 140px;animation:legL .5s ease-in-out infinite alternate}
-#legR{transform-origin:100px 140px;animation:legR .5s ease-in-out infinite alternate}
-@keyframes bob{to{transform:translateY(-10px) rotate(4deg)}}
-@keyframes armL{from{transform:rotate(-60deg)}to{transform:rotate(30deg)}}
-@keyframes armR{from{transform:rotate(60deg)}to{transform:rotate(-30deg)}}
-@keyframes legL{from{transform:rotate(-20deg)}to{transform:rotate(15deg)}}
-@keyframes legR{from{transform:rotate(20deg)}to{transform:rotate(-15deg)}}
 </style></head>
 <body><main>
 
@@ -61,14 +58,22 @@ svg.dance{width:180px;height:220px;margin-top:10px;stroke:currentColor;stroke-wi
 
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
-  <svg class="dance" viewBox="0 0 200 240"><g id="body">
-    <circle cx="100" cy="40" r="22"/>
-    <line x1="100" y1="62" x2="100" y2="140"/>
-    <line id="armL" x1="100" y1="85" x2="55" y2="120"/>
-    <line id="armR" x1="100" y1="85" x2="145" y2="120"/>
-    <line id="legL" x1="100" y1="140" x2="70" y2="210"/>
-    <line id="legR" x1="100" y1="140" x2="130" y2="210"/>
-  </g></svg>
+  <svg class="dj" viewBox="0 0 240 240">
+    <text class="note" x="8" y="90">♪</text>
+    <text class="note" x="205" y="80" style="animation-delay:.7s">♫</text>
+    <text class="note" x="215" y="150" style="animation-delay:1.3s">♪</text>
+    <g id="head">
+      <path d="M38 125A82 82 0 0 1 202 125" stroke="#222" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <circle cx="120" cy="135" r="70" fill="#ffd45e" stroke="#222" stroke-width="5"/>
+      <rect x="64" y="112" width="50" height="32" rx="11" fill="#111"/>
+      <rect x="126" y="112" width="50" height="32" rx="11" fill="#111"/>
+      <line x1="114" y1="122" x2="126" y2="122" stroke="#111" stroke-width="5"/>
+      <path d="M72 120l14-4M134 120l14-4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      <ellipse id="mouth" cx="120" cy="178" rx="17" ry="9" fill="#7a1d1d"/>
+      <rect x="20" y="108" width="30" height="56" rx="13" fill="#e63946" stroke="#222" stroke-width="4"/>
+      <rect x="190" y="108" width="30" height="56" rx="13" fill="#e63946" stroke="#222" stroke-width="4"/>
+    </g>
+  </svg>
 </section>
 
 </main>
