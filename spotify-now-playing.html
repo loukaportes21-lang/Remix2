@@ -28,12 +28,17 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 #trans.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:78vh;padding-top:2vh}
 @keyframes pulse{50%{opacity:.4}}
 /* bandes en rythme */
-#bars{position:fixed;left:0;right:0;bottom:0;height:80vh;display:none;align-items:flex-end;gap:1%;padding:0 2%;z-index:0;pointer-events:none}
-#bars.on{display:flex}
+#bars{position:fixed;left:0;right:0;bottom:0;height:80vh;display:flex;align-items:flex-end;gap:1%;padding:0 2%;z-index:0;pointer-events:none}
 #bars i{flex:1;height:100%;background:currentColor;opacity:.22;border-radius:10px 10px 0 0;transform-origin:bottom;
   animation:barIn .8s var(--in) cubic-bezier(.2,.9,.3,1.2) both,beat var(--d) calc(var(--in) + .8s) ease-in-out infinite alternate}
 @keyframes barIn{from{transform:scaleY(0)}to{transform:scaleY(.12)}}
 @keyframes beat{from{transform:scaleY(.12)}to{transform:scaleY(var(--h))}}
+/* disque de la transition */
+#disc{width:min(52vh,78vw);margin-top:5vh;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5));animation:discIn .9s .2s cubic-bezier(.2,.9,.3,1.2) both}
+#disc svg{width:100%;display:block;animation:spin 2s linear infinite}
+.lab{fill:var(--c)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes discIn{from{opacity:0;transform:scale(.2) rotate(-180deg)}}
 /* animations d'entrée */
 #play.on #cover{animation:inLeft .8s cubic-bezier(.2,.9,.3,1) both}
 #play.on .info{animation:inRight .8s .15s cubic-bezier(.2,.9,.3,1) both}
@@ -65,6 +70,14 @@ small{display:block;margin-top:14px;opacity:.75;line-height:1.4}
 
 <section id="trans" class="card">
   <div class="tr">TRANSITION</div>
+  <div id="disc"><svg viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="98" fill="#111"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="48"/></g>
+    <path d="M40 60A75 75 0 0 1 100 25M160 140A75 75 0 0 1 100 175" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+    <circle class="lab" cx="100" cy="100" r="34" stroke="#fff" stroke-width="3"/>
+    <path d="M100 74V92" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="5" fill="#111"/>
+  </svg></div>
   </section>
 
 </main>
@@ -78,7 +91,7 @@ const save=()=>{try{localStorage.setItem('np',JSON.stringify(cfg))}catch(e){}};
 if(CLIENT_ID){cfg.id=CLIENT_ID;$('cid').style.display='none'}
 $('ru').textContent=RU; $('cid').value=cfg.id||'';
 const err=m=>{const e=$('err');e.textContent=m;e.style.display=m?'block':'none'};
-const show=n=>{['login','idle','play','trans'].forEach(k=>$(k).classList.toggle('on',k===n));$('bars').classList.toggle('on',n==='trans')};
+const show=n=>{['login','idle','play','trans'].forEach(k=>$(k).classList.toggle('on',k===n))};
 for(let i=0;i<30;i++){const b=document.createElement('i');
   b.style.setProperty('--in',(i*0.04).toFixed(2)+'s');
   b.style.setProperty('--d',(0.35+Math.random()*0.45).toFixed(2)+'s');
